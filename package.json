@@ -1,0 +1,33 @@
+{
+  "name": "opencode-explain-selection",
+  "version": "0.1.0",
+  "description": "划词 AI 解释浮窗插件 for OpenCode Desktop（带外调用当前会话模型，不污染对话）",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./server.js",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
+  },
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": ["opencode", "opencode-plugin", "opencode-desktop", "selection", "explain"],
+  "peerDependencies": {
+    "solid-js": ">=1.9.0"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.1",
+    "effect": "^3.0.0"
+  },
+  "devDependencies": {
+    "solid-js": "^1.9.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0"
+  }
+}
