@@ -127,6 +127,7 @@ export function SelectionPopup(props: {
     timeoutMs?: number
     modelProvider?: string
     modelID?: string
+    modelVariant?: string
   }): Promise<ExplainOutput>
   copy(text: string): void
   currentSessionId?(): string | undefined
@@ -168,6 +169,7 @@ export function SelectionPopup(props: {
         timeoutMs: cfg().timeoutMs,
         modelProvider: cfg().modelProvider,
         modelID: cfg().modelID,
+        modelVariant: cfg().modelVariant,
       })
       if (id !== seq) return
       setView({ ...place, loading: false, result })

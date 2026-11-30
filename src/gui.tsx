@@ -41,7 +41,11 @@ export default Plugin.define({
             client: ctx.client,
             model:
               input.modelProvider && input.modelID
-                ? { providerID: input.modelProvider, id: input.modelID }
+                ? {
+                    providerID: input.modelProvider,
+                    id: input.modelID,
+                    ...(input.modelVariant ? { variant: input.modelVariant } : {}),
+                  }
                 : undefined,
             log: (level, message, data) =>
               data ? ctx.log.write(level, message, data) : ctx.log.write(level, message),

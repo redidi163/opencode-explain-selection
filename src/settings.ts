@@ -14,6 +14,7 @@ export const SettingsSchema = Schema.Struct({
   borderRadius: Schema.optional(Schema.Number),
   modelProvider: Schema.optional(Schema.String),
   modelID: Schema.optional(Schema.String),
+  modelVariant: Schema.optional(Schema.String),
 })
 
 export interface Settings {
@@ -30,6 +31,7 @@ export interface Settings {
   borderRadius: number
   modelProvider: string
   modelID: string
+  modelVariant: string
 }
 
 export const DEFAULTS: Settings = {
@@ -44,8 +46,9 @@ export const DEFAULTS: Settings = {
   accentColor: "#7ee787",
   fontSize: 13,
   borderRadius: 10,
-  modelProvider: "workbuddy",
-  modelID: "hy4flash-free",
+  modelProvider: "nvidia",
+  modelID: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  modelVariant: "none",
 }
 
 export function resolve(value: Partial<Settings> | undefined): Settings {

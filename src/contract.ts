@@ -12,6 +12,7 @@ export const Explain = Ipc.define({
         timeoutMs: Schema.optional(Schema.Number),
         modelProvider: Schema.optional(Schema.String),
         modelID: Schema.optional(Schema.String),
+        modelVariant: Schema.optional(Schema.String),
       }),
       output: Schema.Struct({
         text: Schema.String,

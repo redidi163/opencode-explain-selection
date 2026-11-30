@@ -52,11 +52,18 @@ export function registerSettingsPage(ctx: any) {
               onInput={(e) => update({ modelProvider: (e.target as HTMLInputElement).value })}
             />
           </ui.SettingsRow>
-          <ui.SettingsRow id="modelID" title="Model ID" description="例如 hy4flash-free">
+          <ui.SettingsRow id="modelID" title="Model ID" description="例如 nvidia/nemotron-3.5-super-vl-120b-a12b">
             <input
               type="text"
               value={s().modelID}
               onInput={(e) => update({ modelID: (e.target as HTMLInputElement).value })}
+            />
+          </ui.SettingsRow>
+          <ui.SettingsRow id="modelVariant" title="推理档位" description="NVIDIA 用 none / thinking；workbuddy 用 low / medium / high">
+            <input
+              type="text"
+              value={s().modelVariant}
+              onInput={(e) => update({ modelVariant: (e.target as HTMLInputElement).value })}
             />
           </ui.SettingsRow>
         </ui.SettingsSection>
