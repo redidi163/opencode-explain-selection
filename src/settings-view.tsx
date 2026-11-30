@@ -50,7 +50,6 @@ export function registerSettingsPage(ctx: any) {
 
   ctx.add(SettingsPage, {
     id: "explain",
-    icon: "sparkles",
     get title() {
       return "划词 AI 解释"
     },
