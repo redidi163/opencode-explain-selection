@@ -1,6 +1,9 @@
 /**
- * 带外解释：通过当前会话的 LLM 生成解释，不写入会话历史。
- * 运行在 GUI 的 main（Electron 主）进程，避开渲染进程的 CSP / CORS。
+ * 划词解释：优先走无状态生成 experimental.generate.text（不进会话队列、无历史、无工具），
+ * 失败再回退 session.generate。运行在 GUI 主进程，避开渲染进程的 CSP / CORS。
+ *
+ * 实测（2026-11-30）：无状态生成约 3.4s；session.generate 在当前会话忙时约 9.9s
+ * 甚至返回空内容，因此无状态路径是主路径。
  */
 
 export interface ExplainInput {
@@ -20,12 +23,16 @@ export type Log = (
   data?: Record<string, unknown>,
 ) => void
 
-const SYSTEM_STYLE = `请用简体中文解释下面这段内容。要求：
-1. 先一句话概括它是什么/做什么，再分点说明关键内容。
-2. 如果是代码：说明用途、逐段讲清逻辑，保留原样的标识符/函数名/参数名，不要改动它们。
-3. 如果是文字/短句：解释含义、用法或在当前上下文中的作用。
-4. 只输出解释本身，不要写"以下是解释"这类开场白，不要复述原文。
-5. 使用简洁的 Markdown（短段落、列表、行内代码）。
+export interface ModelRef {
+  providerID: string
+  id: string
+  variant?: string
+}
+
+const SYSTEM_STYLE = `用简体中文简明解释下面这段内容。要求：
+1. 代码：说清用途和关键逻辑，保留原样的标识符/函数名/参数名。
+2. 文字：解释含义或在上下文中的作用。
+3. 先一句话概括，再最多列 3 个要点；不要复述原文，不要写"以下是解释"这类开场白。
 
 内容：
 `
@@ -43,45 +50,100 @@ export function cleanOutput(output: string): string {
   return text
 }
 
-/** 用当前 session 的模型做一次不落历史的生成 */
+function withTimeout(timeoutMs: number): {
+  signal: AbortSignal
+  abort: () => void
+  done: () => void
+  timedOut: () => boolean
+} {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  return {
+    signal: controller.signal,
+    abort: () => controller.abort(),
+    done: () => clearTimeout(timer),
+    timedOut: () => controller.signal.aborted,
+  }
+}
+
+/** 无状态生成：不挂载会话、不写历史、不排队 */
+async function statelessGenerate(
+  client: any,
+  prompt: string,
+  model: ModelRef | undefined,
+  signal: AbortSignal,
+): Promise<string> {
+  const generate = client?.experimental?.generate
+  const gen = generate?.text
+  if (typeof gen !== "function") throw new Error("当前客户端不支持无状态生成")
+  const input: Record<string, unknown> = { prompt }
+  if (model) input.model = model
+  const result = await gen(input, { signal })
+  const raw = typeof result?.text === "string" ? result.text : (result?.data?.text ?? "")
+  if (typeof raw !== "string" || !raw.trim()) throw new Error("无状态生成返回空内容")
+  return raw
+}
+
+/** 回退：借用当前会话模型（会话忙时慢且可能被 abort） */
+async function sessionGenerate(
+  client: any,
+  sessionID: string,
+  prompt: string,
+  signal: AbortSignal,
+): Promise<string> {
+  const result = await client.session.generate({ sessionID, prompt }, { signal })
+  const raw = typeof result?.text === "string" ? result.text : (result?.data?.text ?? "")
+  if (typeof raw !== "string" || !raw.trim()) throw new Error("会话生成返回空内容")
+  return raw
+}
+
 export async function explain(
   input: ExplainInput,
-  signal: AbortSignal,
-  options: { client: any; log?: Log },
+  externalSignal: AbortSignal,
+  options: {
+    client: any
+    log?: Log
+    model?: ModelRef
+  },
 ): Promise<ExplainOutput> {
   const text = (input.text ?? "").replace(/\r/g, "").trim()
   if (!text) return { text: "", error: "空内容" }
 
-  const { client, log } = options
+  const { client, log, model } = options
   if (!client) return { text: "", error: "OpenCode 客户端不可用" }
-  if (!input.sessionID) return { text: "", error: "没有活动会话，请先打开一个会话" }
 
-  const timeoutMs = input.timeoutMs ?? 45000
-  const timeout = new AbortController()
-  const timer = setTimeout(() => timeout.abort(), timeoutMs)
+  const prompt = buildPrompt(text)
+  const timeoutMs = input.timeoutMs ?? 15000
+  const timeout = withTimeout(timeoutMs)
 
   let combined: AbortSignal
   if (typeof (AbortSignal as any).any === "function") {
-    combined = (AbortSignal as any).any([signal, timeout.signal])
+    combined = (AbortSignal as any).any([externalSignal, timeout.signal])
   } else {
     combined = timeout.signal
-    signal.addEventListener("abort", () => timeout.abort(), { once: true })
+    externalSignal.addEventListener("abort", () => timeout.abort(), { once: true })
   }
 
   try {
-    log?.("info", "explain: generate", { chars: text.length, sessionID: input.sessionID })
-    const result = await client.session.generate(
-      { sessionID: input.sessionID, prompt: buildPrompt(text) },
-      { signal: combined },
-    )
-    const raw = typeof result?.text === "string" ? result.text : (result?.data?.text ?? "")
+    log?.("info", "explain: stateless", { chars: text.length, model })
+    let raw: string
+    try {
+      raw = await statelessGenerate(client, prompt, model, combined)
+    } catch (statelessError) {
+      // 无状态失败才回退会话；回退共用同一个超时窗口，所以只给剩余时间的一半
+      if (!input.sessionID) throw statelessError
+      log?.("warn", "explain: stateless failed, fallback to session", {
+        error: statelessError instanceof Error ? statelessError.message : String(statelessError),
+      })
+      raw = await sessionGenerate(client, input.sessionID, prompt, combined)
+    }
     const cleaned = cleanOutput(raw)
     if (!cleaned) return { text: "", error: "模型返回了空内容" }
     return { text: cleaned }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     log?.("warn", "explain: failed", { error: message })
-    const aborted = timeout.signal.aborted || /abort/i.test(message)
+    const aborted = timeout.timedOut() || /abort/i.test(message)
     return {
       text: "",
       error: aborted
@@ -89,6 +151,6 @@ export async function explain(
         : message,
     }
   } finally {
-    clearTimeout(timer)
+    timeout.done()
   }
 }

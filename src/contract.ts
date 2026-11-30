@@ -10,6 +10,8 @@ export const Explain = Ipc.define({
         text: Schema.String,
         sessionID: Schema.optional(Schema.String),
         timeoutMs: Schema.optional(Schema.Number),
+        modelProvider: Schema.optional(Schema.String),
+        modelID: Schema.optional(Schema.String),
       }),
       output: Schema.Struct({
         text: Schema.String,

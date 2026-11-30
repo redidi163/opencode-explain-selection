@@ -31,10 +31,18 @@ export default Plugin.define({
     ctx.provide(Explain, {
       run: (input: any, caller: any) =>
         explain(
-          { text: input.text, sessionID: input.sessionID, timeoutMs: input.timeoutMs },
+          {
+            text: input.text,
+            sessionID: input.sessionID,
+            timeoutMs: input.timeoutMs,
+          },
           caller.signal,
           {
             client: ctx.client,
+            model:
+              input.modelProvider && input.modelID
+                ? { providerID: input.modelProvider, id: input.modelID }
+                : undefined,
             log: (level, message, data) =>
               data ? ctx.log.write(level, message, data) : ctx.log.write(level, message),
           },

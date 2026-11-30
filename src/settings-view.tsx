@@ -40,7 +40,23 @@ export function registerSettingsPage(ctx: any) {
               min={1000}
               step={1000}
               value={s().timeoutMs}
-              onInput={(e) => update({ timeoutMs: Number((e.target as HTMLInputElement).value) || 45000 })}
+              onInput={(e) => update({ timeoutMs: Number((e.target as HTMLInputElement).value) || 15000 })}
+            />
+          </ui.SettingsRow>
+        </ui.SettingsSection>
+        <ui.SettingsSection title="模型">
+          <ui.SettingsRow id="modelProvider" title="Provider ID" description="留空则用服务端默认模型">
+            <input
+              type="text"
+              value={s().modelProvider}
+              onInput={(e) => update({ modelProvider: (e.target as HTMLInputElement).value })}
+            />
+          </ui.SettingsRow>
+          <ui.SettingsRow id="modelID" title="Model ID" description="例如 hy4flash-free">
+            <input
+              type="text"
+              value={s().modelID}
+              onInput={(e) => update({ modelID: (e.target as HTMLInputElement).value })}
             />
           </ui.SettingsRow>
         </ui.SettingsSection>

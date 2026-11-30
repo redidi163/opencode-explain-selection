@@ -5,7 +5,7 @@ OpenCode Desktop 划词 AI 解释浮窗插件。鼠标选中一段文字（代�
 ## 功能
 
 - 选中即触发，140ms 防抖，浮窗智能定位（优先选区上方，避开原生 Quote 工具栏）。
-- 用当前 session 的模型解释；默认 45s 超时（本机实测简单请求约 10s，12s 会误触发 abort），可在设置页调整。
+- 走**无状态生成** `experimental.generate.text`（不进会话队列、不写历史、无工具），本机实测约 3.4s；失败才回退会话生成。默认模型 `workbuddy/hy4flash-free`，可在设置页改 Provider/Model ID。
 - 结果支持极简 Markdown（行内代码、列表、段落），点击即可复制。
 - Esc / 点击别处 / 滚动关闭；鼠标移入浮窗可固定以便复制。
 - 设置页在 `Settings > Extensions > explain`，可开关、调字符上限、超时。
@@ -38,7 +38,8 @@ OpenCode Desktop 划词 AI 解释浮窗插件。鼠标选中一段文字（代�
 ```
 鼠标选中 → SelectionPopup (窗口进程, DOM)
         → Ipc Explain.run → main 进程
-        → client.session.generate({ sessionID, prompt })  // 带外，不落历史
+        → client.experimental.generate.text({ prompt, model })  // 无状态，不落历史
+        → 失败回退 client.session.generate({ sessionID, prompt })
         → 浮窗渲染结果
 ```
 

@@ -12,6 +12,8 @@ export const SettingsSchema = Schema.Struct({
   accentColor: Schema.optional(Schema.String),
   fontSize: Schema.optional(Schema.Number),
   borderRadius: Schema.optional(Schema.Number),
+  modelProvider: Schema.optional(Schema.String),
+  modelID: Schema.optional(Schema.String),
 })
 
 export interface Settings {
@@ -26,12 +28,14 @@ export interface Settings {
   accentColor: string
   fontSize: number
   borderRadius: number
+  modelProvider: string
+  modelID: string
 }
 
 export const DEFAULTS: Settings = {
   enabled: true,
   maxChars: 2000,
-  timeoutMs: 45000,
+  timeoutMs: 15000,
   debounceMs: 140,
   maxWidth: 480,
   maxHeight: 420,
@@ -40,6 +44,8 @@ export const DEFAULTS: Settings = {
   accentColor: "#7ee787",
   fontSize: 13,
   borderRadius: 10,
+  modelProvider: "workbuddy",
+  modelID: "hy4flash-free",
 }
 
 export function resolve(value: Partial<Settings> | undefined): Settings {
