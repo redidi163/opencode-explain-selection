@@ -56,7 +56,7 @@ export async function explain(
   if (!client) return { text: "", error: "OpenCode 客户端不可用" }
   if (!input.sessionID) return { text: "", error: "没有活动会话，请先打开一个会话" }
 
-  const timeoutMs = input.timeoutMs ?? 12000
+  const timeoutMs = input.timeoutMs ?? 45000
   const timeout = new AbortController()
   const timer = setTimeout(() => timeout.abort(), timeoutMs)
 
@@ -81,7 +81,13 @@ export async function explain(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     log?.("warn", "explain: failed", { error: message })
-    return { text: "", error: message }
+    const aborted = timeout.signal.aborted || /abort/i.test(message)
+    return {
+      text: "",
+      error: aborted
+        ? `模型在 ${Math.round(timeoutMs / 1000)} 秒内未返回，可在设置页调大超时后重试`
+        : message,
+    }
   } finally {
     clearTimeout(timer)
   }

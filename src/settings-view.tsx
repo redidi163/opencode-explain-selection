@@ -40,7 +40,7 @@ export function registerSettingsPage(ctx: any) {
               min={1000}
               step={1000}
               value={s().timeoutMs}
-              onInput={(e) => update({ timeoutMs: Number((e.target as HTMLInputElement).value) || 12000 })}
+              onInput={(e) => update({ timeoutMs: Number((e.target as HTMLInputElement).value) || 45000 })}
             />
           </ui.SettingsRow>
         </ui.SettingsSection>

@@ -31,7 +31,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   enabled: true,
   maxChars: 2000,
-  timeoutMs: 12000,
+  timeoutMs: 45000,
   debounceMs: 140,
   maxWidth: 480,
   maxHeight: 420,
