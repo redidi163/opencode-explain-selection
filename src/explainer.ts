@@ -127,16 +127,34 @@ export async function explain(
   try {
     log?.("info", "explain: stateless", { chars: text.length, model })
     let raw: string
-    try {
-      raw = await statelessGenerate(client, prompt, model, combined)
-    } catch (statelessError) {
-      // 无状态失败才回退会话；回退共用同一个超时窗口，所以只给剩余时间的一半
-      if (!input.sessionID) throw statelessError
-      log?.("warn", "explain: stateless failed, fallback to session", {
-        error: statelessError instanceof Error ? statelessError.message : String(statelessError),
+
+    // 1) 指定模型（如 NVIDIA）——短超时，失败立刻降级，避免代理断时干等
+    if (model) {
+      // 用 race 而不是只靠 signal：即便 client 不响应 abort，也能按时降级
+      const deadline = Math.min(6000, timeoutMs)
+      const t = { id: undefined as ReturnType<typeof setTimeout> | undefined }
+      const attempt = statelessGenerate(client, prompt, model, combined).catch((e: unknown) => {
+        if (t.id) clearTimeout(t.id)
+        throw e
       })
-      raw = await sessionGenerate(client, input.sessionID, prompt, combined)
+      const timedOut = new Promise<never>((_, reject) => {
+        t.id = setTimeout(() => reject(new Error("configured model timeout")), deadline)
+      })
+      try {
+        raw = await Promise.race([attempt, timedOut])
+        if (t.id) clearTimeout(t.id)
+      } catch (modelError) {
+        log?.("warn", "explain: configured model failed, trying server default", {
+          error: modelError instanceof Error ? modelError.message : String(modelError),
+        })
+        // 2) 服务端默认模型（不传 model），共用剩余时间
+        raw = await statelessGenerate(client, prompt, undefined, combined)
+      }
+    } else {
+      // 未配置模型：直接用服务端默认
+      raw = await statelessGenerate(client, prompt, undefined, combined)
     }
+
     const cleaned = cleanOutput(raw)
     if (!cleaned) return { text: "", error: "模型返回了空内容" }
     return { text: cleaned }

@@ -46,9 +46,11 @@ export const DEFAULTS: Settings = {
   accentColor: "#7ee787",
   fontSize: 13,
   borderRadius: 10,
-  modelProvider: "nvidia",
-  modelID: "nvidia/nemotron-3.5-super-vl-120b-a12b",
-  modelVariant: "none",
+  // 留空 = 跟随服务端默认模型（workbuddy/hy4flash-free），代理断也能用。
+  // 想用更快的 NVIDIA 模型，在设置页填 providerID/modelID/variant。
+  modelProvider: "",
+  modelID: "",
+  modelVariant: "",
 }
 
 export function resolve(value: Partial<Settings> | undefined): Settings {
