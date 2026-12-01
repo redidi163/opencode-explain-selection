@@ -1,0 +1,5 @@
+# Host 端启用本插件：insert 一个 loader entry。
+# 浏览器半由 package.json 的 dsh.client 声明自动扫描进 boot graph。
+- insert:
+    - id: explain-selection
+      name: 'dsh-explain-selection'

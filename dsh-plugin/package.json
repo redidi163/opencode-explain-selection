@@ -1,0 +1,23 @@
+{
+  "name": "dsh-explain-selection",
+  "version": "0.1.0",
+  "description": "划词 AI 解释浮窗 for DeepSeek Harness（带外调用当前模型，不写入会话历史）",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "package.json"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["slots"]
+    }
+  },
+  "engines": { "node": ">=20" }
+}
