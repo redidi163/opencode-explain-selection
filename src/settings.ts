@@ -46,11 +46,12 @@ export const DEFAULTS: Settings = {
   accentColor: "#7ee787",
   fontSize: 13,
   borderRadius: 10,
-  // 留空 = 跟随服务端默认模型（workbuddy/hy4flash-free），代理断也能用。
-  // 想用更快的 NVIDIA 模型，在设置页填 providerID/modelID/variant。
-  modelProvider: "",
-  modelID: "",
-  modelVariant: "",
+  // 默认走 NVIDIA nemotron-3.5-super-vl-120b-a12b，none 档关闭 thinking。
+  // 直连可达（2026-12-04 实测 reasoning_effort=none 返回纯答案、无 reasoning_content，~0.8s）。
+  // 代理断时 explain 会在 6s 后自动降级到服务端默认模型，不会卡死。
+  modelProvider: "nvidia",
+  modelID: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  modelVariant: "none",
 }
 
 export function resolve(value: Partial<Settings> | undefined): Settings {

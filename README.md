@@ -5,7 +5,7 @@ OpenCode Desktop 划词 AI 解释浮窗插件。鼠标选中一段文字（代�
 ## 功能
 
 - 选中即触发，140ms 防抖，浮窗智能定位（优先选区上方，避开原生 Quote 工具栏）。
-- 走**无状态生成** `experimental.generate.text`（不进会话队列、不写历史、无工具），失败才回退会话生成。默认模型 `nvidia/nemotron-3.5-super-vl-120b-a12b` + `none` 档（实测平均 ~1.5s，最快），可在设置页改 Provider / Model ID / 推理档位。NVIDIA 走代理节点，代理断开时插件会回退到 workbuddy 路径。
+- 走**无状态生成** `experimental.generate.text`（不进会话队列、不写历史、无工具），失败才回退会话生成。默认模型 `nvidia/nemotron-3.5-super-vl-120b-a12b` + `none` 档（关闭 thinking，2026-12-04 实测 `reasoning_effort=none` 返回纯答案、无 reasoning_content，~0.8s），可在设置页改 Provider / Model ID / 推理档位。NVIDIA 直连可达（2026-12-04 已删除死代理 7897 的用户环境变量），异常时 6s 后自动降级到服务端默认模型。
 - 结果支持极简 Markdown（行内代码、列表、段落），点击即可复制。
 - Esc / 点击别处 / 滚动关闭；鼠标移入浮窗可固定以便复制。
 - 设置页在 `Settings > Extensions > explain`，可开关、调字符上限、超时。
