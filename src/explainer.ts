@@ -29,7 +29,7 @@ export interface ModelRef {
   variant?: string
 }
 
-const SYSTEM_STYLE = `用简体中文简明解释下面这段内容。要求给出相关定义，介绍特点。若是多义词，优先给出 IT/计算机领域的定义；否则给出主流定义。
+const SYSTEM_STYLE = `用简体中文简明解释下面这段内容。要求给出相关定义，介绍特点，特点用3句话以内描述。若是多义词，优先给出 IT/计算机领域的定义；否则给出主流定义。
 
 内容：
 `
